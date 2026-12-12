@@ -1,0 +1,8 @@
+.{
+    .name = .workspace_check_consumer,
+    .version = "0.0.0",
+    .fingerprint = 0x5970fab3cf414b55,
+    .minimum_zig_version = "0.17.1",
+    .dependencies = .{ .workspace_check = .{ .path = "../.." } },
+    .paths = .{ "build.zig", "build.zig.zon", "main.zig" },
+}

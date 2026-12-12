@@ -1,0 +1,41 @@
+name: CI
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        optimize: [Debug, ReleaseSafe]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Read Zig version
+        id: compiler
+        run: echo "version=$(cat .zigversion)" >> "$GITHUB_OUTPUT"
+      - uses: mlugg/setup-zig@d1434d08867e3ee9daa34448df10607b98908d29
+        with:
+          version: ${{ steps.compiler.outputs.version }}
+          cache-key: ${{ matrix.optimize }}
+      - name: Check formatting and compiler
+        run: |
+          test "$(zig version)" = "$(cat .zigversion)"
+          zig fmt --check build.zig build.zig.zon src tests
+      - name: Build and test
+        run: zig build test check install -Doptimize=${{ matrix.optimize }} --summary all
+      - name: Test the package from a source archive
+        shell: bash
+        run: |
+          consumer="$(mktemp -d)"
+          git archive --format=tar.gz --prefix=provider/ HEAD > "$consumer/provider.tar.gz"
+          cp tests/package/{build.zig,build.zig.zon,main.zig} "$consumer/"
+          cd "$consumer"
+          # Clear the local path first. Zig preserves .path when replacing a dependency.
+          sed -i 's/^    \.dependencies = .*/    .dependencies = .{},/' build.zig.zon
+          zig fetch --save=workspace_check file:provider.tar.gz
+          export ZIG_LOCAL_PKG_DIR="$consumer/archive-pkgs"
+          zig build test -Doptimize=${{ matrix.optimize }} --summary all

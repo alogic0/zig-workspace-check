@@ -84,6 +84,13 @@ and 2 a usage, input, path resolution or capture error.
 
 ## Library
 
+For a local checkout, add `.workspace_check = .{ .path = "../zig-workspace-check" }`
+to the dependencies in `build.zig.zon`. The [sample caller](tests/package) uses
+this approach. To consume a source archive instead, copy the archive to the
+root of a fresh project and run `zig fetch --save=workspace_check file:provider.tar.gz`
+with its actual filename. Commit the resulting package hash and keep the archive
+available at the recorded location.
+
 In a Zig build script, import the dependency's `workspace_check` module.
 
 ```zig
@@ -131,6 +138,7 @@ status output within those limits.
 ```sh
 zig build test check
 zig build test check -Doptimize=ReleaseSafe
+(cd tests/package && zig build test)
 ```
 
 Tests create disposable repositories, including a nested gitlink, and cover
