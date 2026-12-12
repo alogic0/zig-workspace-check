@@ -1,0 +1,6 @@
+Portions of the checkout, snapshot and Git verification logic and fixtures
+were extracted from tools/status_core.zig, tools/upgrade_status.zig and
+tools/workspace_check.zig at source revision
+4ebe862b4d80dd9cf3404a1996e9983d63a0ea12. The public manifest format,
+capture command and configurable file and Git link checks are specific
+to this package. No original project manifests or reports are included.

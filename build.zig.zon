@@ -1,0 +1,8 @@
+.{
+    .name = .zig_workspace_check,
+    .version = "0.1.0",
+    .fingerprint = 0x4bacc9905903456f,
+    .minimum_zig_version = "0.17.1",
+    .dependencies = .{},
+    .paths = .{ "build.zig", "build.zig.zon", ".zigversion", "src", "tests", "examples", "LICENSE", "NOTICE", "README.md" },
+}
